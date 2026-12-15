@@ -1,0 +1,61 @@
+/*
+ * Breakpoints del proyecto (var() no funciona en la condición de una Media Query):
+ * tablet 48rem · portátil 64rem · escritorio 90rem
+ */
+
+:root {
+  --color-background: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-text: #2b2b2b;
+  --color-error: #b3261e;
+
+  --font-family: system-ui, sans-serif;
+  --font-size: 1rem;
+  --line-height: 1.5;
+
+  --message-max-width: 32rem;
+  --message-padding: clamp(1rem, 4vw, 2rem);
+  --message-border: 0.25rem solid var(--color-error);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+}
+
+.map-container {
+  position: fixed;
+  inset: 0;
+}
+
+.map-container arcgis-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.error-message {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 2 * var(--message-padding), var(--message-max-width));
+  height: fit-content;
+  margin: auto;
+  padding: var(--message-padding);
+  border-inline-start: var(--message-border);
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none;
+}
