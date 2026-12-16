@@ -124,6 +124,8 @@ Los iconos se eligen en la [galería de Calcite](https://developers.arcgis.com/c
 - Las acciones están en `disabled` hasta que el mapa está disponible y siguen así si hay un error.
 - El componente recibe `referenceElement` la primera vez que se abre su panel, para no cargar los que no se usan.
 - Si un componente necesita `referenceElement` desde que se crea, o es pesado, declararlo dentro de `<template data-view="…">` en su panel. `js/panels.js` lo crea al abrirlo.
+- `arcgis-basemap-gallery` va siempre dentro de `<template>`. Pide su lista una sola vez, al crearse: si aún no conoce la escena, faltan todos los mapas base 3D.
+- El mapa base fotorrealista de Google aparece en la galería de la escena si el usuario ha iniciado sesión y su organización lo tiene activado, también para aplicaciones personalizadas y con la URL de la aplicación entre los [sitios permitidos](https://doc.esri.com/en/arcgis-online/latest/administer/configure-map.html). No añadirlo con código.
 - Cerrar un panel no borra el trabajo: una medición en curso continúa. En móvil permite abrir la herramienta, cerrar el panel y trabajar en el mapa.
 - Los paneles reducen el mapa. Desde portátil puede haber uno abierto por lado. En tablet y móvil, el último lado abierto oculta el otro (`data-last-side`), y en móvil el panel ocupa toda la pantalla, salvo el del editor, que necesita el mapa visible. Se resuelve solo con CSS.
 - Filtrar `calcitePanelClose` por `event.target`: los componentes de ArcGIS pueden contener paneles propios.
@@ -181,7 +183,7 @@ Se declaran dentro de `arcgis-map` y de `arcgis-scene` en el `<template>` de `in
         <arcgis-home></arcgis-home>
       </div>
       <arcgis-zoom></arcgis-zoom>
-      <calcite-button data-switch-to="scene" kind="neutral" icon-start="3d" label="Cambiar a la vista 3D" title="Cambiar a la vista 3D" hidden></calcite-button>
+      <calcite-button data-switch-to="scene" kind="neutral" icon-start="globe" label="Cambiar a la vista 3D" title="Cambiar a la vista 3D" hidden></calcite-button>
     </div>
   </arcgis-map>
   <!-- arcgis-scene repite la estructura, con el botón hacia data-switch-to="map". -->
@@ -193,7 +195,7 @@ Se declaran dentro de `arcgis-map` y de `arcgis-scene` en el `<template>` de `in
 - `arcgis-fullscreen` debe apuntar a `map-container`. Si solo ampliara una vista, el cambio 2D/3D no se vería en pantalla completa. Safari en iPhone no admite esta función.
 - `arcgis-expand` usa `mode="floating"` para que el buscador no se abra como panel inferior en móvil.
 - `arcgis-home` vuelve a la posición inicial guardada en el Web Map o la Web Scene.
-- El botón `data-switch-to` cambia de vista. `js/view-switch.js` solo lo muestra si están configuradas las dos.
+- El botón `data-switch-to` cambia de vista. Su icono representa la vista de destino: `globe` para la escena y `map` para el mapa. `js/view-switch.js` solo lo muestra si están configuradas las dos.
 - `arcgis-popup` sustituye al popup heredado del SDK, que desaparecerá en la 6.0. Además, en pantallas estrechas se dibuja por encima de los controles.
 - El `<template>` es solo para controles de navegación del mapa. Las herramientas van en las barras de acciones.
 - Para añadir otro control, incluirlo en `.map-controls__group` de las dos vistas.

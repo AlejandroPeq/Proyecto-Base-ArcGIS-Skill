@@ -102,6 +102,7 @@ python -m http.server 8080
 
 **Paneles**
 - Cada acción abre y cierra su panel, y el componente funciona con el mapa.
+- Al cambiar entre 2D y 3D, cada panel muestra el componente de la vista visible. En 3D, la galería incluye los mapas base 3D.
 - Desde portátil puede haber un panel abierto por lado. En tablet y móvil, uno solo.
 - Si el mapa no carga, las acciones siguen desactivadas, salvo Información.
 - Información abre la ventana con los apartados de `config.json` y sus enlaces. Sin apartados, la acción no aparece.

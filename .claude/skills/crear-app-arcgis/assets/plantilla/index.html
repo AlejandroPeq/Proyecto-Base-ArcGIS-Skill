@@ -38,8 +38,9 @@
           <arcgis-layer-list data-view="scene" selection-mode="single" drag-enabled show-filter min-filter-items="1" filter-placeholder="Buscar capas" show-errors></arcgis-layer-list>
         </calcite-panel>
         <calcite-panel id="basemaps-panel" heading="Mapas base" closable closed>
-          <arcgis-basemap-gallery data-view="map"></arcgis-basemap-gallery>
-          <arcgis-basemap-gallery data-view="scene"></arcgis-basemap-gallery>
+          <!-- La galería solo pide los mapas base 3D si conoce su vista al crearse. js/panels.js la crea al abrir el panel. -->
+          <template data-view="map"><arcgis-basemap-gallery></arcgis-basemap-gallery></template>
+          <template data-view="scene"><arcgis-basemap-gallery></arcgis-basemap-gallery></template>
         </calcite-panel>
         <calcite-panel id="legend-panel" heading="Leyenda" closable closed>
           <arcgis-legend data-view="map"></arcgis-legend>
@@ -282,7 +283,7 @@
             <arcgis-home></arcgis-home>
           </div>
           <arcgis-zoom></arcgis-zoom>
-          <calcite-button data-switch-to="scene" kind="neutral" icon-start="3d" label="Cambiar a la vista 3D" title="Cambiar a la vista 3D" hidden></calcite-button>
+          <calcite-button data-switch-to="scene" kind="neutral" icon-start="globe" label="Cambiar a la vista 3D" title="Cambiar a la vista 3D" hidden></calcite-button>
         </div>
       </arcgis-map>
       <arcgis-scene>
@@ -297,7 +298,7 @@
             <arcgis-home></arcgis-home>
           </div>
           <arcgis-zoom></arcgis-zoom>
-          <calcite-button data-switch-to="map" kind="neutral" icon-start="2d" label="Cambiar a la vista 2D" title="Cambiar a la vista 2D" hidden></calcite-button>
+          <calcite-button data-switch-to="map" kind="neutral" icon-start="map" label="Cambiar a la vista 2D" title="Cambiar a la vista 2D" hidden></calcite-button>
         </div>
       </arcgis-scene>
     </template>
