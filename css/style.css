@@ -4,24 +4,120 @@
  */
 
 :root {
-  --color-background: #f4f4f4;
+  /* Colores de la aplicación y de todos los componentes de Calcite y ArcGIS. */
+  color-scheme: light; /* dark si la aplicación usa fondos oscuros. */
+  --color-brand: #007ac2;
+  --color-on-brand: #ffffff;
+  --color-background: #f7f7f7;
   --color-surface: #ffffff;
-  --color-text: #2b2b2b;
-  --color-error: #b3261e;
+  --color-text: #141414;
+  --color-border: #d4d4d4;
+  --color-danger: #d83020;
 
-  --font-family: system-ui, sans-serif;
-  --font-size: 1rem;
-  --line-height: 1.5;
+  /* Fondo tras el mapa, visible si el mapa base es semitransparente. */
+  --color-map-background: #f7f7f7;
+
+  /* Cabecera. */
+  --color-header-surface: var(--color-surface);
+  --color-header-text: var(--color-text);
+  --color-header-brand: var(--color-brand);
+
+  /* Elementos oscuros: barra izquierda y textos de ayuda. */
+  --color-dark-brand: #009af2;
+  --color-dark-surface: #2b2b2b;
+  --color-dark-text: #ffffff;
+  --color-dark-border: #545454;
+
+  --font-family: var(--calcite-font-family, system-ui, sans-serif);
+
+  --header-user-width: 3.5rem;
+  --header-logo-max-width: calc(100vw - 8.75rem);
 
   --message-max-width: 32rem;
-  --message-padding: clamp(1rem, 4vw, 2rem);
-  --message-border: 0.25rem solid var(--color-error);
+  --message-margin: 1rem;
+
+  --action-bar-width: 3.0625rem;
+  --action-bar-expanded-width: 10.5rem;
+  --panel-width: calc(100vw - var(--action-bar-width));
+  --panel-padding: 0.75rem;
+  --time-panel-width: var(--panel-width);
+
+  --editor-height: 55vh;
+  --properties-list-max-height: 60vh;
+
+  --tables-height: 45vh;
+  --tables-max-height: 75vh;
+  --tables-collapsed-height: 4rem;
+  --tables-margin: 0;
+  --tables-offset: 0;
+
+  --info-gap: 1rem;
+  --info-line-height: 1.7;
+
+  --map-controls-gap: 0.25rem;
+
+  --transition-loader: 600ms ease-out;
+  --transition-view: 400ms ease-out;
+
+  --z-index-loader: 1;
+  --z-index-message: 2;
+  --z-index-panel: 3;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Zonas con colores propios. */
+calcite-navigation {
+  --color-brand: var(--color-header-brand);
+  --color-surface: var(--color-header-surface);
+  --color-text: var(--color-header-text);
+}
+
+.calcite-mode-dark {
+  --color-brand: var(--color-dark-brand);
+  --color-surface: var(--color-dark-surface);
+  --color-text: var(--color-dark-text);
+  --color-border: var(--color-dark-border);
+}
+
+/*
+ * Traslada los colores a los tokens de Calcite y calcula los tonos derivados.
+ * Va en body y no en :root, donde Calcite declara sus valores por defecto.
+ */
+body,
+calcite-navigation,
+.calcite-mode-dark {
+  --calcite-color-brand: var(--color-brand);
+  --calcite-color-brand-hover: color-mix(in srgb, var(--color-brand) 80%, var(--color-text));
+  --calcite-color-brand-press: color-mix(in srgb, var(--color-brand) 60%, var(--color-text));
+  --calcite-color-brand-underline: color-mix(in srgb, var(--color-brand) 40%, transparent);
+  --calcite-color-focus: var(--color-brand);
+
+  --calcite-color-background: var(--color-background);
+  --calcite-color-foreground-1: var(--color-surface);
+  --calcite-color-foreground-2: color-mix(in srgb, var(--color-surface) 94.5%, var(--color-text));
+  --calcite-color-foreground-3: color-mix(in srgb, var(--color-surface) 91.5%, var(--color-text));
+  --calcite-color-foreground-current: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface));
+
+  --calcite-color-surface-1: var(--calcite-color-background);
+  --calcite-color-surface-2: var(--calcite-color-foreground-1);
+  --calcite-color-surface-3: var(--calcite-color-foreground-2);
+  --calcite-color-surface-4: var(--calcite-color-foreground-3);
+  --calcite-color-surface-highlight: var(--calcite-color-foreground-current);
+
+  --calcite-color-text-1: var(--color-text);
+  --calcite-color-text-2: color-mix(in srgb, var(--color-text) 77%, var(--color-surface));
+  --calcite-color-text-3: color-mix(in srgb, var(--color-text) 63%, var(--color-surface));
+  --calcite-color-text-inverse: var(--color-on-brand);
+  --calcite-color-text-link: var(--calcite-color-brand-hover);
+  --calcite-color-text-highlight: var(--calcite-color-brand-press);
+
+  --calcite-color-border-1: var(--color-border);
+  --calcite-color-border-2: color-mix(in srgb, var(--color-border) 77%, var(--color-surface));
+  --calcite-color-border-3: color-mix(in srgb, var(--color-border) 47%, var(--color-surface));
+  --calcite-color-border-input: color-mix(in srgb, var(--color-text) 45%, var(--color-surface));
+
+  --calcite-color-status-danger: var(--color-danger);
+  --calcite-color-status-danger-hover: color-mix(in srgb, var(--color-danger) 80%, var(--color-text));
+  --calcite-color-status-danger-press: color-mix(in srgb, var(--color-danger) 60%, var(--color-text));
 }
 
 body {
@@ -29,33 +125,264 @@ body {
   background-color: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-family);
-  font-size: var(--font-size);
-  line-height: var(--line-height);
 }
 
-.map-container {
-  position: fixed;
-  inset: 0;
+/* Recorta los títulos largos para que no desplacen al usuario. */
+calcite-navigation-logo {
+  max-width: var(--header-logo-max-width);
+  overflow: hidden;
 }
 
-.map-container arcgis-map {
-  display: block;
-  width: 100%;
+.header-user {
+  display: flex;
+  align-items: center;
+}
+
+/* En móvil solo cabe el avatar. El nombre se muestra en el menú de usuario. */
+.header-user calcite-navigation-user {
+  width: var(--header-user-width);
+  overflow: hidden;
+}
+
+calcite-shell-panel {
+  --calcite-shell-panel-width: var(--panel-width);
+  --calcite-shell-panel-min-width: 0;
+  --calcite-shell-panel-max-width: var(--panel-width);
+}
+
+/* Un panel cerrado conserva su hueco si no se retira del layout. */
+calcite-shell-panel > calcite-panel[closed] {
+  display: none;
+}
+
+/* Panel inferior sobre el mapa. Desde tablet deja libres los controles y la atribución. */
+#tables-panel {
+  /* No es un margen inferior, que encogería el mapa y dejaría una franja vacía. */
+  bottom: var(--tables-offset);
+  margin: var(--tables-margin);
+  --calcite-shell-panel-height: var(--tables-height);
+  --calcite-shell-panel-max-height: var(--tables-max-height);
+}
+
+/* El alto máximo también se aplica si el usuario ha redimensionado el panel. */
+#tables-panel:has(#tables[collapsed]) {
+  --calcite-shell-panel-min-height: 0;
+  --calcite-shell-panel-max-height: var(--tables-collapsed-height);
+}
+
+#tables-nav {
+  background-color: var(--calcite-color-foreground-2);
+}
+
+#tables-tabs,
+#tables calcite-tab,
+#tables arcgis-feature-table {
   height: 100%;
 }
 
-.error-message {
+/* Cubre el espaciado propio de la cabecera del panel. */
+.properties-layer {
+  flex: 1;
+  min-width: 0;
+  margin: calc(-1 * var(--panel-padding));
+  background-color: var(--color-surface);
+}
+
+#properties-layer-list {
+  width: var(--panel-width);
+  max-height: var(--properties-list-max-height);
+  overflow-y: auto;
+}
+
+#properties-panel > calcite-notice[open] {
+  width: auto;
+  margin: var(--panel-padding);
+}
+
+/* Por defecto, la leyenda es más ancha que el panel. */
+#properties-legend arcgis-legend {
+  width: 100%;
+}
+
+/* El control de tiempo tiene un ancho mínimo mayor que el del panel. */
+#tools-panel:has(#properties-panel:not([closed]) arcgis-time-slider) {
+  --panel-width: var(--time-panel-width);
+}
+
+#properties-time-slider {
+  overflow-x: auto;
+}
+
+.properties-details,
+.properties-details dd {
+  margin: 0 0 var(--panel-padding);
+}
+
+.properties-details dt {
+  color: var(--calcite-color-text-3);
+}
+
+.editing {
+  width: 100%;
+}
+
+.editing-buttons {
+  display: flex;
+  gap: var(--panel-padding);
+}
+
+.info-content {
+  display: grid;
+  gap: var(--info-gap);
+  line-height: var(--info-line-height);
+}
+
+.info-content :is(h3, p) {
+  margin: 0;
+  font-size: inherit;
+}
+
+/* Componentes que no incluyen margen propio. */
+#distance-panel,
+#area-panel {
+  --calcite-panel-space: var(--panel-padding);
+}
+
+#tools-panel [data-view] {
+  width: 100%;
+}
+
+.map-container {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+}
+
+/* Las dos vistas se superponen y solo se ve la activa. */
+.map-container :is(arcgis-map, arcgis-scene) {
+  /* Oculta el borde azul que el SDK muestra cuando el mapa recibe el foco. */
+  --arcgis-view-color-focus: transparent;
+
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-map-background);
+  transition: opacity var(--transition-view), visibility var(--transition-view);
+}
+
+[data-active-view="map"] arcgis-scene,
+[data-active-view="scene"] arcgis-map {
+  opacity: 0;
+  visibility: hidden;
+}
+
+[data-active-view="map"] [data-view="scene"],
+[data-active-view="scene"] [data-view="map"] {
+  display: none;
+}
+
+/* El SDK coloca en fila los componentes de las esquinas inferiores. */
+.map-controls,
+.map-controls__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--map-controls-gap);
+}
+
+[data-map-controls="collapsed"] .map-controls__group {
+  display: none;
+}
+
+/* Iguala los botones propios con los del SDK. */
+.map-controls calcite-button {
+  --calcite-button-background-color: var(--color-surface);
+}
+
+.map-loader {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-index-loader);
+  display: grid;
+  place-items: center;
+  background-color: var(--color-background);
+  transition: opacity var(--transition-loader), visibility var(--transition-loader);
+}
+
+.map-loader--hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.error {
   position: fixed;
   inset: 0;
-  width: min(100% - 2 * var(--message-padding), var(--message-max-width));
+  z-index: var(--z-index-message);
+  width: min(100% - 2 * var(--message-margin), var(--message-max-width));
   height: fit-content;
   margin: auto;
-  padding: var(--message-padding);
-  border-inline-start: var(--message-border);
-  background-color: var(--color-surface);
   overflow-wrap: anywhere;
 }
 
-[hidden] {
+/* Si el SDK no carga, Calcite no existe: solo se ve el aviso, con un formato mínimo. */
+calcite-shell:not(:defined) {
   display: none;
+}
+
+calcite-notice:not(:defined, [hidden]) {
+  display: grid;
+  gap: var(--message-margin);
+}
+
+@media not (min-width: 48rem) {
+  calcite-shell-panel:has(calcite-action-bar[expanded]) {
+    --panel-width: calc(100vw - var(--action-bar-expanded-width));
+  }
+
+  /* Los paneles ocupan toda la pantalla: la tabla se muestra por encima, entre las dos barras. */
+  #tables-panel {
+    --calcite-shell-panel-z-index: var(--z-index-panel);
+
+    position: fixed;
+    inset: auto var(--action-bar-width) 0;
+  }
+
+  /* El editor se desactiva si el mapa no es visible: ocupa la parte inferior y la tabla se oculta. */
+  #tools-panel:has(#editor-panel:not([closed])) {
+    --calcite-shell-panel-z-index: var(--z-index-panel);
+
+    position: fixed;
+    inset: auto 0 0 auto;
+    height: var(--editor-height);
+  }
+
+  calcite-shell:has(#editor-panel:not([closed])) #tables-panel {
+    display: none;
+  }
+}
+
+/* Hasta portátil solo cabe un panel: el lado abierto oculta el otro y, si lo están los dos, gana el último. */
+@media not (min-width: 64rem) {
+  [data-last-side="content-panel"]:has(#content-panel:not([collapsed])) #tools-panel,
+  [data-last-side="content-panel"]:has(#content-panel[collapsed]):has(#tools-panel:not([collapsed])) #content-panel,
+  [data-last-side="tools-panel"]:has(#tools-panel:not([collapsed])) #content-panel,
+  [data-last-side="tools-panel"]:has(#tools-panel[collapsed]):has(#content-panel:not([collapsed])) #tools-panel {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --panel-width: 20rem;
+    --time-panel-width: 27rem;
+    --tables-margin: 0 3.5rem 0 0.5rem;
+    --tables-offset: 1.5rem;
+    --header-user-width: auto;
+    --header-logo-max-width: 60vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-loader: 0s;
+    --transition-view: 0s;
+  }
 }

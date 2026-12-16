@@ -1,7 +1,37 @@
 {
+  "sdk": {
+    "version": "6.0"
+  },
+  "app": {
+    "title": "Proyecto Base ArcGIS",
+    "subtitle": "Visor de mapas web",
+    "logo": "resources/img/logo_alt.svg"
+  },
+  "info": {
+    "title": "Información",
+    "sections": [
+      {
+        "title": "Sobre esta aplicación",
+        "text": "Visor de mapas web creado con [ArcGIS Maps SDK for JavaScript](https://developers.arcgis.com/javascript/latest/) y [Calcite Design System](https://developers.arcgis.com/calcite-design-system/)."
+      },
+      {
+        "title": "Datos",
+        "text": "Consulta el origen y la descripción de los datos en la [ficha del mapa en ArcGIS](https://www.arcgis.com/home/item.html?id=fdf4007548664bc29fe8a5fa77083963). Puede requerir iniciar sesión."
+      },
+      {
+        "title": "Herramientas",
+        "text": "La barra izquierda reúne el contenido del mapa y la impresión. La barra derecha, las propiedades de la capa seleccionada, las herramientas de medición y, si hay capas editables, de edición. Desde el menú de cada capa se abre su tabla de atributos. Sobre el mapa están la búsqueda, la pantalla completa, la posición de origen y el zoom."
+      }
+    ]
+  },
   "portal": {
-    "url": "",
-    "webMapId": "",
-    "oauthAppId": ""
+    "url": "https://www.arcgis.com",
+    "webMapId": "fdf4007548664bc29fe8a5fa77083963",
+    "webSceneId": "",
+    "oauthAppId": "8Sqc2NZ8WjbMGOAx"
+  },
+  "assistant": {
+    "entryMessage": "Pregunta por los datos del mapa.",
+    "suggestedPrompts": []
   }
 }

@@ -2,7 +2,7 @@
 
 Se parte de la estructura mínima de la plantilla y se amplía solo cuando hace falta:
 
-- **Módulo nuevo:** cuando aparece una responsabilidad distinta de las de `main.js` y `arcgis.js`.
+- **Módulo nuevo:** cuando aparece una responsabilidad distinta de las de los módulos existentes.
 - **Carpeta nueva:** cuando un área reúne dos o más módulos relacionados.
 - **Área geográfica:** si necesita varios módulos, `js/arcgis.js` se mueve a `js/arcgis/arcgis.js`. Nunca coexisten ambos.
 - **CSS:** `style.css` se divide cuando su tamaño lo justifique.
@@ -23,9 +23,9 @@ Es orientativa:
 │   └── responsive.css
 ├── js/
 │   ├── main.js
-│   ├── core/          config.js, state.js
-│   ├── arcgis/        arcgis.js, layers.js, queries.js
-│   ├── ui/            navigation.js, panels.js
+│   ├── core/          config.js, sdk.js, state.js, session.js
+│   ├── arcgis/        arcgis.js, layer-data.js, editing.js, queries.js
+│   ├── ui/            header.js, panels.js, layer-list.js, layer-properties.js, attribute-tables.js, editor.js, editing-tools.js, assistant.js, info.js, tooltip.js, map-controls.js, view-switch.js
 │   ├── services/      api.js, data.js
 │   └── modules/       dashboard/, charts/, filters/, tables/, analysis/
 └── resources/         fonts/, img/, video/
@@ -35,22 +35,22 @@ Es orientativa:
 
 | Área | Responsabilidad |
 |---|---|
-| `core/` | Configuración y estado general de la aplicación |
+| `core/` | Configuración, sesión y estado general de la aplicación |
 | `arcgis/` | Inicialización, acceso a capas, consultas espaciales, extensión, selección y visibilidad |
-| `ui/` | Paneles, navegación, diálogos y actualización de elementos visuales |
+| `ui/` | Cabecera, paneles, navegación, diálogos y actualización de elementos visuales |
 | `services/` | Lectura y escritura en Feature Services y APIs externas, transformación de respuestas y errores de comunicación |
 | `modules/` | Funcionalidades concretas con sus reglas de negocio: indicadores, gráficos, tablas, filtros, formularios y análisis |
 
 ## Comunicación con el mapa
 
-Los módulos funcionales reciben el componente del mapa o usan las operaciones que exporta `arcgis.js`. No crean mapas, no configuran el portal y no acceden al mapa mediante variables globales.
+Los módulos funcionales reciben las vistas (`views.map` y `views.scene`, `null` si no están configuradas) o usan las operaciones que exporta `arcgis.js`. No crean mapas, no configuran el portal y no acceden al mapa mediante variables globales.
 
 ```js
-const map = await createMap(container, portal);
-initFilters(map);
+const views = await loadViews(portal, session.accessHint);
+initFilters(views);
 ```
 
-`main.js` coordina en este orden: configuración, servicios, interfaz, ArcGIS, espera del mapa y módulos funcionales.
+`main.js` coordina en este orden: configuración, SDK, identidad de la cabecera e información, portal, sesión, vistas, asistente de IA y editor, tablas, paneles, lista y propiedades de capas, herramientas de edición, controles, cambio de vista y módulos funcionales.
 
 ## Categorías de variables CSS
 

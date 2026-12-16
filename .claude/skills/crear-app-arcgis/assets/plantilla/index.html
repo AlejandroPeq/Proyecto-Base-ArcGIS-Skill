@@ -3,14 +3,300 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mapa</title>
-    <link rel="icon" href="data:,">
+    <title>Aplicación</title>
+    <link rel="icon" href="resources/img/logo.svg">
+    <link rel="preconnect" href="https://js.arcgis.com" crossorigin>
     <link rel="stylesheet" href="css/style.css">
-    <script type="module" src="https://js.arcgis.com/5.2/"></script>
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <main id="map-container" class="map-container"></main>
-    <p id="error-message" class="error-message" role="alert" hidden></p>
+    <calcite-shell>
+      <calcite-navigation slot="header" label="Cabecera">
+        <calcite-navigation-logo id="app-logo" slot="logo"></calcite-navigation-logo>
+        <div slot="user" class="header-user">
+          <calcite-button id="sign-in" appearance="transparent" icon-start="sign-in" hidden>Iniciar sesión</calcite-button>
+          <calcite-navigation-user id="user" hidden></calcite-navigation-user>
+        </div>
+      </calcite-navigation>
+
+      <calcite-shell-panel id="content-panel" slot="panel-start" collapsed>
+        <calcite-action-bar slot="action-bar" class="calcite-mode-dark" label="Contenido">
+          <calcite-action-group label="Contenido del mapa">
+            <calcite-action data-panel="layers-panel" icon="layers" text="Capas" disabled></calcite-action>
+            <calcite-action data-panel="basemaps-panel" icon="basemap" text="Mapas base" disabled></calcite-action>
+            <calcite-action data-panel="legend-panel" icon="legend" text="Leyenda" disabled></calcite-action>
+            <calcite-action data-panel="bookmarks-panel" icon="bookmark" text="Marcadores" disabled></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group label="Salida">
+            <calcite-action data-panel="print-panel" icon="print" text="Imprimir" disabled></calcite-action>
+          </calcite-action-group>
+          <calcite-action id="info-action" slot="actions-end" icon="information" text="Información" hidden></calcite-action>
+        </calcite-action-bar>
+
+        <calcite-panel id="layers-panel" heading="Capas" closable closed>
+          <arcgis-layer-list data-view="map" selection-mode="single" drag-enabled show-filter min-filter-items="1" filter-placeholder="Buscar capas" show-errors></arcgis-layer-list>
+          <arcgis-layer-list data-view="scene" selection-mode="single" drag-enabled show-filter min-filter-items="1" filter-placeholder="Buscar capas" show-errors></arcgis-layer-list>
+        </calcite-panel>
+        <calcite-panel id="basemaps-panel" heading="Mapas base" closable closed>
+          <arcgis-basemap-gallery data-view="map"></arcgis-basemap-gallery>
+          <arcgis-basemap-gallery data-view="scene"></arcgis-basemap-gallery>
+        </calcite-panel>
+        <calcite-panel id="legend-panel" heading="Leyenda" closable closed>
+          <arcgis-legend data-view="map"></arcgis-legend>
+          <arcgis-legend data-view="scene"></arcgis-legend>
+        </calcite-panel>
+        <calcite-panel id="bookmarks-panel" heading="Marcadores" closable closed>
+          <arcgis-bookmarks data-view="map"></arcgis-bookmarks>
+          <arcgis-bookmarks data-view="scene"></arcgis-bookmarks>
+        </calcite-panel>
+        <calcite-panel id="print-panel" heading="Imprimir" closable closed>
+          <arcgis-print data-view="map"></arcgis-print>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <main id="map-container" class="map-container">
+        <div id="map-loader" class="map-loader">
+          <calcite-loader label="Cargando mapa" text="Cargando mapa…"></calcite-loader>
+        </div>
+      </main>
+
+      <calcite-shell-panel id="tools-panel" slot="panel-end" collapsed>
+        <calcite-action-bar slot="action-bar" label="Herramientas">
+          <calcite-action-group label="Capa">
+            <calcite-action data-panel="properties-panel" icon="sliders-horizontal" text="Propiedades" disabled></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group label="Medición">
+            <calcite-action data-panel="distance-panel" icon="measure-line" text="Medir distancia" disabled></calcite-action>
+            <calcite-action data-panel="area-panel" icon="measure-area" text="Medir superficie" disabled></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group label="Edición">
+            <calcite-action data-panel="editor-panel" icon="pencil-square" text="Editar" disabled></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group label="Inteligencia artificial">
+            <calcite-action data-panel="assistant-panel" icon="effects" text="Asistente de IA" disabled></calcite-action>
+          </calcite-action-group>
+        </calcite-action-bar>
+
+        <!-- Requiere una capa seleccionada en la lista. js/layer-properties.js rellena los valores. -->
+        <calcite-panel id="properties-panel" data-any-view heading="Propiedades" closable closed>
+          <div slot="header-top" class="properties-layer calcite-mode-dark">
+            <calcite-button id="properties-layer" appearance="transparent" kind="neutral" scale="l" width="full" alignment="icon-end-space-between" icon-end="chevron-down"></calcite-button>
+            <calcite-popover id="properties-layer-popover" reference-element="properties-layer" label="Capas" placement="bottom" offset-distance="0" pointer-disabled auto-close>
+              <calcite-list id="properties-layer-list" label="Capas" selection-mode="single-persist" selection-appearance="icon"></calcite-list>
+            </calcite-popover>
+          </div>
+          <calcite-notice icon="lightbulb" closable open>
+            <div slot="message">Utiliza el selector de arriba para cambiar de una capa a otra en el mapa.</div>
+          </calcite-notice>
+          <calcite-block heading="Información" expandable>
+            <dl id="properties-details" class="properties-details"></dl>
+            <calcite-link id="properties-link" target="_blank" rel="noopener noreferrer">Ver detalles</calcite-link>
+          </calcite-block>
+          <calcite-block id="properties-symbology" heading="Simbología" expandable expanded>
+            <calcite-label layout="inline-space-between">Mostrar en la leyenda del mapa<calcite-switch id="properties-legend-enabled"></calcite-switch></calcite-label>
+            <div id="properties-legend"></div>
+          </calcite-block>
+          <calcite-block heading="Apariencia" expandable expanded>
+            <calcite-label id="properties-blend">Combinando
+              <calcite-select id="properties-blend-mode" label="Combinando">
+                <calcite-option-group label="Normal">
+                  <calcite-option value="normal" label="Normal"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Aclarar">
+                  <calcite-option value="lighten" label="Aclarar"></calcite-option>
+                  <calcite-option value="lighter" label="Más claro"></calcite-option>
+                  <calcite-option value="plus" label="Más"></calcite-option>
+                  <calcite-option value="screen" label="Trama"></calcite-option>
+                  <calcite-option value="color-dodge" label="Sobreexponer color"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Oscurecer">
+                  <calcite-option value="darken" label="Oscurecer"></calcite-option>
+                  <calcite-option value="multiply" label="Multiplicar"></calcite-option>
+                  <calcite-option value="color-burn" label="Subexponer color"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Contraste">
+                  <calcite-option value="overlay" label="Superponer"></calcite-option>
+                  <calcite-option value="soft-light" label="Luz suave"></calcite-option>
+                  <calcite-option value="hard-light" label="Luz fuerte"></calcite-option>
+                  <calcite-option value="vivid-light" label="Luz intensa"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Componente">
+                  <calcite-option value="hue" label="Tono"></calcite-option>
+                  <calcite-option value="saturation" label="Saturación"></calcite-option>
+                  <calcite-option value="luminosity" label="Luminosidad"></calcite-option>
+                  <calcite-option value="color" label="Color"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Compuesto">
+                  <calcite-option value="destination-over" label="Destino encima"></calcite-option>
+                  <calcite-option value="destination-atop" label="Destino encima, recortado"></calcite-option>
+                  <calcite-option value="destination-in" label="Destino dentro"></calcite-option>
+                  <calcite-option value="destination-out" label="Destino fuera"></calcite-option>
+                  <calcite-option value="source-atop" label="Origen encima, recortado"></calcite-option>
+                  <calcite-option value="source-in" label="Origen dentro"></calcite-option>
+                  <calcite-option value="source-out" label="Origen fuera"></calcite-option>
+                  <calcite-option value="xor" label="O exclusivo"></calcite-option>
+                </calcite-option-group>
+                <calcite-option-group label="Invertir">
+                  <calcite-option value="invert" label="Invertir"></calcite-option>
+                  <calcite-option value="difference" label="Diferencia"></calcite-option>
+                  <calcite-option value="exclusion" label="Exclusión"></calcite-option>
+                  <calcite-option value="minus" label="Menos"></calcite-option>
+                  <calcite-option value="average" label="Media"></calcite-option>
+                  <calcite-option value="reflect" label="Reflejar"></calcite-option>
+                </calcite-option-group>
+              </calcite-select>
+            </calcite-label>
+            <calcite-label>Transparencia (%)
+              <calcite-slider id="properties-transparency" min="0" max="100" ticks="25" label-handles label-ticks></calcite-slider>
+            </calcite-label>
+          </calcite-block>
+          <calcite-block id="properties-visibility" heading="Visibilidad" expandable expanded>
+            <div id="properties-scale">
+              <span>Rango visible</span>
+              <div id="properties-scale-slider"></div>
+            </div>
+            <div id="properties-dates-option">
+              <calcite-label layout="inline-space-between">Visibilidad de capa basada en el tiempo<calcite-switch id="properties-dates-enabled"></calcite-switch></calcite-label>
+              <calcite-input-date-picker id="properties-dates" label="Fechas en las que se muestra la capa" range layout="vertical" overlay-positioning="fixed" hidden></calcite-input-date-picker>
+            </div>
+          </calcite-block>
+          <calcite-block id="properties-time" heading="Hora" expandable expanded>
+            <calcite-label layout="inline-space-between">Visibilidad de entidad basada en el tiempo<calcite-switch id="properties-view-time"></calcite-switch></calcite-label>
+            <calcite-label>Campo de inicio
+              <calcite-select id="properties-start-field" label="Campo de inicio"></calcite-select>
+            </calcite-label>
+            <calcite-label>Campo de fin
+              <calcite-select id="properties-end-field" label="Campo de fin"></calcite-select>
+            </calcite-label>
+            <calcite-notice id="properties-time-error" kind="danger" icon width="full" hidden>
+              <div id="properties-time-error-message" slot="message"></div>
+            </calcite-notice>
+            <div id="properties-time-filter-option">
+              <calcite-label layout="inline-space-between">Filtrar el mapa por tiempo<calcite-switch id="properties-time-filter"></calcite-switch></calcite-label>
+              <div id="properties-time-slider"></div>
+            </div>
+          </calcite-block>
+          <calcite-block id="properties-refresh" heading="Intervalo de actualización" expandable expanded>
+            <calcite-label layout="inline-space-between">Refrescar automáticamente la capa<calcite-switch id="properties-refresh-enabled"></calcite-switch></calcite-label>
+            <calcite-label id="properties-refresh-minutes-option">Minutos
+              <calcite-input-number id="properties-refresh-minutes" label="Minutos entre actualizaciones" min="0.1"></calcite-input-number>
+            </calcite-label>
+          </calcite-block>
+        </calcite-panel>
+        <calcite-panel id="distance-panel" heading="Medir distancia" closable closed>
+          <arcgis-distance-measurement-2d data-view="map"></arcgis-distance-measurement-2d>
+          <arcgis-direct-line-measurement-3d data-view="scene"></arcgis-direct-line-measurement-3d>
+        </calcite-panel>
+        <calcite-panel id="area-panel" heading="Medir superficie" closable closed>
+          <arcgis-area-measurement-2d data-view="map"></arcgis-area-measurement-2d>
+          <arcgis-area-measurement-3d data-view="scene"></arcgis-area-measurement-3d>
+        </calcite-panel>
+        <!-- Solo aparece si hay capas editables. -->
+        <calcite-panel id="editor-panel" heading="Editar" closable closed>
+          <div slot="content-top" class="editing">
+            <calcite-action-bar id="editing-tools" label="Herramientas avanzadas" layout="horizontal" expand-toggle-disabled overflow-mode="none">
+              <calcite-action data-tool="copy" icon="copy-to-clipboard" text="Copiar" disabled></calcite-action>
+              <calcite-action data-tool="paste" icon="paste" text="Pegar" disabled></calcite-action>
+              <calcite-action data-tool="split" icon="split-geometry" text="Dividir" disabled></calcite-action>
+              <calcite-action data-tool="merge" icon="merge" text="Fusionar" disabled></calcite-action>
+              <calcite-action data-tool="reshape" icon="reshape-tool" text="Remodelar" disabled></calcite-action>
+              <calcite-action data-tool="append" icon="reshape-add-geometry" text="Añadir a la forma" disabled></calcite-action>
+              <calcite-action data-tool="subtract" icon="reshape-subtract-geometry" text="Restar a la forma" disabled></calcite-action>
+            </calcite-action-bar>
+            <calcite-notice id="editing-message" width="full" hidden>
+              <div id="editing-message-text" slot="message"></div>
+              <div slot="link" class="editing-buttons">
+                <calcite-button id="editing-save" scale="s">Guardar</calcite-button>
+                <calcite-button id="editing-cancel" scale="s" appearance="outline">Cancelar</calcite-button>
+              </div>
+            </calcite-notice>
+          </div>
+          <arcgis-editor data-view="map" sync-view-selection></arcgis-editor>
+          <arcgis-editor data-view="scene" sync-view-selection></arcgis-editor>
+        </calcite-panel>
+        <!-- Solo aparece si el Web Map tiene embeddings y hay OAuth. -->
+        <calcite-panel id="assistant-panel" heading="Asistente de IA" description="Las respuestas pueden contener errores" closable closed>
+          <template id="assistant-template" data-view="map">
+            <arcgis-assistant heading="">
+              <arcgis-assistant-navigation-agent></arcgis-assistant-navigation-agent>
+              <arcgis-assistant-data-exploration-agent></arcgis-assistant-data-exploration-agent>
+              <arcgis-assistant-help-agent></arcgis-assistant-help-agent>
+            </arcgis-assistant>
+          </template>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <calcite-shell-panel id="tables-panel" slot="panel-bottom" display-mode="overlay" resizable hidden>
+        <calcite-panel id="tables" collapsible closable closed>
+          <calcite-tabs id="tables-tabs" last-tab-closable>
+            <calcite-tab-nav id="tables-nav" slot="title-group"></calcite-tab-nav>
+          </calcite-tabs>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <calcite-dialog id="info-dialog" slot="dialogs" heading="Información" width="s" modal>
+        <div id="info-content" class="info-content"></div>
+        <calcite-button id="info-accept" slot="footer-end">Aceptar</calcite-button>
+      </calcite-dialog>
+
+      <calcite-dialog id="paste-dialog" slot="dialogs" heading="Pegar" width="s" modal>
+        <calcite-label>Capa de destino
+          <calcite-select id="paste-target" label="Capa de destino"></calcite-select>
+        </calcite-label>
+        <calcite-label layout="inline">
+          <calcite-checkbox id="paste-attributes" checked></calcite-checkbox>
+          Pegar con atributos
+        </calcite-label>
+        <calcite-button id="paste-cancel" slot="footer-end" appearance="outline">Cancelar</calcite-button>
+        <calcite-button id="paste-accept" slot="footer-end">Pegar</calcite-button>
+      </calcite-dialog>
+    </calcite-shell>
+
+    <!-- arcgis.js inserta las vistas que tienen identificador en config.json. -->
+    <template id="map-template">
+      <arcgis-map>
+        <arcgis-popup slot="popup"></arcgis-popup>
+        <div slot="bottom-right" class="map-controls">
+          <calcite-button class="map-controls__toggle" kind="neutral"></calcite-button>
+          <div class="map-controls__group">
+            <arcgis-expand expand-icon="search" expand-tooltip="Buscar" collapse-tooltip="Cerrar búsqueda" mode="floating" placement="left">
+              <arcgis-search></arcgis-search>
+            </arcgis-expand>
+            <arcgis-fullscreen element="map-container"></arcgis-fullscreen>
+            <arcgis-home></arcgis-home>
+          </div>
+          <arcgis-zoom></arcgis-zoom>
+          <calcite-button data-switch-to="scene" kind="neutral" icon-start="3d" label="Cambiar a la vista 3D" title="Cambiar a la vista 3D" hidden></calcite-button>
+        </div>
+      </arcgis-map>
+      <arcgis-scene>
+        <arcgis-popup slot="popup"></arcgis-popup>
+        <div slot="bottom-right" class="map-controls">
+          <calcite-button class="map-controls__toggle" kind="neutral"></calcite-button>
+          <div class="map-controls__group">
+            <arcgis-expand expand-icon="search" expand-tooltip="Buscar" collapse-tooltip="Cerrar búsqueda" mode="floating" placement="left">
+              <arcgis-search></arcgis-search>
+            </arcgis-expand>
+            <arcgis-fullscreen element="map-container"></arcgis-fullscreen>
+            <arcgis-home></arcgis-home>
+          </div>
+          <arcgis-zoom></arcgis-zoom>
+          <calcite-button data-switch-to="map" kind="neutral" icon-start="2d" label="Cambiar a la vista 2D" title="Cambiar a la vista 2D" hidden></calcite-button>
+        </div>
+      </arcgis-scene>
+    </template>
+
+    <calcite-dropdown id="user-menu" placement="bottom-end" hidden>
+      <calcite-dropdown-group id="user-menu-group" selection-mode="none">
+        <calcite-dropdown-item id="sign-out" icon-start="sign-out">Cerrar sesión</calcite-dropdown-item>
+      </calcite-dropdown-group>
+    </calcite-dropdown>
+
+    <div class="error" role="alert">
+      <calcite-notice id="error" kind="danger" icon width="full" hidden>
+        <div slot="title">No se puede mostrar el mapa</div>
+        <div id="error-message" slot="message"></div>
+      </calcite-notice>
+    </div>
   </body>
 </html>
