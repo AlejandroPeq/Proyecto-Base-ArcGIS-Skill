@@ -1,6 +1,5 @@
-import { applyTimeFields, getBasemapLayers, getDateFields, getLayerInfo, watchBasemap } from "./layer-data.js";
+import { applyTimeFields, getDateFields, getLayerInfo } from "./layer-data.js";
 
-const PANEL_ID = "properties-panel";
 const DEFAULT_REFRESH_MINUTES = 1;
 const MINIMUM_REFRESH_MINUTES = 0.1;
 // En 3D, el SDK solo mezcla capas de teselas y grupos.
@@ -13,23 +12,6 @@ const toDateText = (date) => (date ? date.toLocaleDateString("sv") : "");
 function replaceOptions(select, options, selected) {
   select.replaceChildren(
     ...options.map(({ value, label }) => create("calcite-option", { value, label, selected: value === selected }))
-  );
-}
-
-function renderSelector(groups, current) {
-  byId("properties-layer").textContent = current.title;
-  byId("properties-layer-list").replaceChildren(
-    ...groups
-      .filter(({ layers }) => layers.length)
-      .map(({ heading, layers }) => {
-        const group = create("calcite-list-item-group", { heading });
-        group.append(
-          ...layers.map((layer) =>
-            create("calcite-list-item", { value: layer.uid, label: layer.title, selected: layer === current })
-          )
-        );
-        return group;
-      })
   );
 }
 
@@ -129,42 +111,29 @@ function renderRefresh({ refreshInterval }) {
   byId("properties-refresh-minutes").value = String(refreshInterval || DEFAULT_REFRESH_MINUTES);
 }
 
-// Panel ligado a la capa seleccionada en la lista. Sin selección, su acción queda desactivada.
-export function initLayerProperties(views, panels, { getLayers, selectLayer }) {
-  const selection = {};
-  let activeView;
+// Panel Propiedades: muestra y cambia las propiedades de la capa seleccionada.
+export function createPropertiesTool() {
   let layer = null;
+  let view;
 
-  const isBasemapLayer = (viewName, candidate) => getBasemapLayers(views[viewName]).includes(candidate);
-
-  const render = async () => {
-    const current = selection[activeView] ?? null;
-    const view = views[activeView];
-    layer = current;
-    panels.setBlocked(PANEL_ID, !current);
-    if (!current) {
+  const render = async (selected, selectedView) => {
+    layer = selected;
+    view = selectedView;
+    if (!selected) {
       return;
     }
 
-    renderSelector(
-      [
-        { heading: "Capas", layers: getLayers(activeView) },
-        { heading: "Mapas base", layers: getBasemapLayers(view) }
-      ],
-      current
-    );
-
-    const info = await getLayerInfo(current);
-    if (layer !== current) {
+    const info = await getLayerInfo(selected);
+    if (layer !== selected) {
       return;
     }
-    renderInformation(current, info);
-    renderSymbology(current, view);
-    renderAppearance(current, view);
-    renderVisibility(current, view);
+    renderInformation(layer, info);
+    renderSymbology(layer, view);
+    renderAppearance(layer, view);
+    renderVisibility(layer, view);
     renderTimeError("");
-    renderTime(current, view);
-    renderRefresh(current);
+    renderTime(layer, view);
+    renderRefresh(layer);
   };
 
   const changeTimeFields = async () => {
@@ -178,44 +147,12 @@ export function initLayerProperties(views, panels, { getLayers, selectLayer }) {
     }
     if (layer === current) {
       renderTimeError(message);
-      renderTime(current, views[activeView]);
+      renderTime(current, view);
     }
   };
 
   const listen = (id, event, handler) => byId(id).addEventListener(event, ({ currentTarget }) => handler(currentTarget));
 
-  const setLayer = (viewName, selected) => {
-    selection[viewName] = selected;
-    if (viewName === activeView) {
-      render();
-      if (selected) {
-        panels.open(PANEL_ID);
-      }
-    }
-  };
-
-  panels.onClose(PANEL_ID, () => {
-    setLayer(activeView, null);
-    selectLayer(activeView, null);
-  });
-
-  const popover = byId("properties-layer-popover");
-  for (const [event, icon] of [["calcitePopoverBeforeOpen", "chevron-up"], ["calcitePopoverBeforeClose", "chevron-down"]]) {
-    popover.addEventListener(event, () => {
-      byId("properties-layer").iconEnd = icon;
-    });
-  }
-  listen("properties-layer-list", "calciteListChange", ({ selectedItems: [item] }) => {
-    const chosen = [...getLayers(activeView), ...getBasemapLayers(views[activeView])].find(({ uid }) => uid === item?.value);
-    popover.open = false;
-    if (!chosen || chosen === layer) {
-      return;
-    }
-    if (isBasemapLayer(activeView, chosen)) {
-      setLayer(activeView, chosen);
-    }
-    selectLayer(activeView, chosen);
-  });
   listen("properties-legend-enabled", "calciteSwitchChange", ({ checked }) => {
     layer.legendEnabled = checked;
     byId("properties-legend").hidden = !checked;
@@ -242,7 +179,6 @@ export function initLayerProperties(views, panels, { getLayers, selectLayer }) {
     layer.useViewTime = checked;
   });
   listen("properties-time-filter", "calciteSwitchChange", ({ checked }) => {
-    const view = views[activeView];
     view.view.timeExtent = checked ? layer.timeInfo.fullTimeExtent.clone() : null;
     renderTimeSlider(layer, view);
   });
@@ -254,26 +190,5 @@ export function initLayerProperties(views, panels, { getLayers, selectLayer }) {
     layer.refreshInterval = Math.max(Number(value), MINIMUM_REFRESH_MINUTES);
   });
 
-  // Al cambiar de mapa base, su capa seleccionada deja de existir.
-  for (const [viewName, view] of Object.entries(views).filter(([, element]) => element)) {
-    watchBasemap(view, (basemap, previous) => {
-      const layers = previous ? [...previous.referenceLayers, ...previous.baseLayers] : [];
-      if (layers.includes(selection[viewName]) && !isBasemapLayer(viewName, selection[viewName])) {
-        setLayer(viewName, null);
-      }
-    });
-  }
-
-  return {
-    setLayer: (viewName, selected) => {
-      // Las capas del mapa base no están en la lista: quitar allí la selección no les afecta.
-      if (selected || !isBasemapLayer(viewName, selection[viewName])) {
-        setLayer(viewName, selected);
-      }
-    },
-    setActiveView: (viewName) => {
-      activeView = viewName;
-      render();
-    }
-  };
+  return { panelId: "properties-panel", supports: () => true, render };
 }

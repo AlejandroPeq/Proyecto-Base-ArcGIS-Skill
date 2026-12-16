@@ -64,6 +64,7 @@
         <calcite-action-bar slot="action-bar" label="Herramientas">
           <calcite-action-group label="Capa">
             <calcite-action data-panel="properties-panel" icon="sliders-horizontal" text="Propiedades" disabled></calcite-action>
+            <calcite-action data-panel="effects-panel" icon="styling" text="Efectos" disabled></calcite-action>
           </calcite-action-group>
           <calcite-action-group label="Medición">
             <calcite-action data-panel="distance-panel" icon="measure-line" text="Medir distancia" disabled></calcite-action>
@@ -79,13 +80,8 @@
 
         <!-- Requiere una capa seleccionada en la lista. js/layer-properties.js rellena los valores. -->
         <calcite-panel id="properties-panel" data-any-view heading="Propiedades" closable closed>
-          <div slot="header-top" class="properties-layer calcite-mode-dark">
-            <calcite-button id="properties-layer" appearance="transparent" kind="neutral" scale="l" width="full" alignment="icon-end-space-between" icon-end="chevron-down"></calcite-button>
-            <calcite-popover id="properties-layer-popover" reference-element="properties-layer" label="Capas" placement="bottom" offset-distance="0" pointer-disabled auto-close>
-              <calcite-list id="properties-layer-list" label="Capas" selection-mode="single-persist" selection-appearance="icon"></calcite-list>
-            </calcite-popover>
-          </div>
-          <calcite-notice icon="lightbulb" closable open>
+          <div slot="header-top" class="layer-selector calcite-mode-dark"></div>
+          <calcite-notice class="panel-notice" icon="lightbulb" closable open>
             <div slot="message">Utiliza el selector de arriba para cambiar de una capa a otra en el mapa.</div>
           </calcite-notice>
           <calcite-block heading="Información" expandable>
@@ -182,6 +178,26 @@
               <calcite-input-number id="properties-refresh-minutes" label="Minutos entre actualizaciones" min="0.1"></calcite-input-number>
             </calcite-label>
           </calcite-block>
+        </calcite-panel>
+        <!-- Requiere una capa seleccionada en la lista. js/effects-panel.js crea los efectos. -->
+        <calcite-panel id="effects-panel" data-any-view heading="Efectos" closable closed>
+          <div slot="header-top" class="layer-selector calcite-mode-dark"></div>
+          <calcite-notice class="panel-notice" closable open>
+            <div slot="message">Utiliza efectos para resaltar capas o entidades y crear un mapa atractivo.</div>
+          </calcite-notice>
+          <calcite-segmented-control id="effects-scope" class="effects-scope" width="full">
+            <calcite-segmented-control-item id="effects-scope-layer" value="layer" checked>Capa entera</calcite-segmented-control-item>
+            <calcite-segmented-control-item value="features">Específico de entidad</calcite-segmented-control-item>
+          </calcite-segmented-control>
+          <section id="layer-effects">
+            <p class="effects-text">Arrastrar para reordenar efectos</p>
+            <calcite-list id="layer-effects-list" label="Efectos" selection-mode="none" drag-enabled></calcite-list>
+          </section>
+          <section id="feature-effects" hidden>
+            <p class="effects-text">Determina las entidades que se van a destacar y a las que se va a restar importancia.</p>
+            <calcite-label class="effects-text" layout="inline-space-between">Habilitado<calcite-switch id="feature-effects-enabled"></calcite-switch></calcite-label>
+            <calcite-list id="feature-effects-list" label="Estilos" selection-mode="single-persist" selection-appearance="border"></calcite-list>
+          </section>
         </calcite-panel>
         <calcite-panel id="distance-panel" heading="Medir distancia" closable closed>
           <arcgis-distance-measurement-2d data-view="map"></arcgis-distance-measurement-2d>
@@ -285,6 +301,22 @@
         </div>
       </arcgis-scene>
     </template>
+
+    <!-- layer-selection.js lo copia en la cabecera de cada panel de capa. -->
+    <template id="layer-selector-template">
+      <calcite-button appearance="transparent" kind="neutral" scale="l" width="full" alignment="icon-end-space-between" icon-end="chevron-down"></calcite-button>
+      <calcite-popover label="Capas" placement="bottom" offset-distance="0" pointer-disabled auto-close>
+        <calcite-list class="layer-selector__list" label="Capas" selection-mode="single-persist" selection-appearance="icon"></calcite-list>
+      </calcite-popover>
+    </template>
+
+    <!-- Ajustes de un efecto. js/effect-flyout.js la sitúa junto al panel Efectos. -->
+    <calcite-popover id="effect-flyout" label="Ajustes del efecto" placement="left" offset-distance="12" overlay-positioning="fixed" pointer-disabled trigger-disabled>
+      <calcite-panel id="effect-flyout-panel" closable>
+        <calcite-action id="effect-flyout-reset" slot="header-actions-end" icon="undo" text="Restablecer"></calcite-action>
+        <div id="effect-flyout-content" class="effect-flyout__content"></div>
+      </calcite-panel>
+    </calcite-popover>
 
     <calcite-dropdown id="user-menu" placement="bottom-end" hidden>
       <calcite-dropdown-group id="user-menu-group" selection-mode="none">

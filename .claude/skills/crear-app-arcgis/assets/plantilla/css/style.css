@@ -29,6 +29,9 @@
   --color-dark-border: #545454;
 
   --font-family: var(--calcite-font-family, system-ui, sans-serif);
+  --font-size: var(--calcite-font-size, 0.875rem);
+  --font-size-small: var(--calcite-font-size-sm, 0.75rem);
+  --font-weight-medium: 600;
 
   --header-user-width: 3.5rem;
   --header-logo-max-width: calc(100vw - 8.75rem);
@@ -43,7 +46,17 @@
   --time-panel-width: var(--panel-width);
 
   --editor-height: 55vh;
-  --properties-list-max-height: 60vh;
+  --layer-selector-max-height: 60vh;
+
+  --effect-image-size: 2.75rem;
+  --effect-flyout-width: min(18.1875rem, 90vw);
+  --effect-flyout-padding: 1rem;
+  --effect-input-width: 8.4375rem;
+  --effect-input-offset: 0.1875rem;
+  --effect-parameter-gap: 0.375rem;
+  --effect-flyout-max-height: 45vh;
+  --effect-query-min-height: 26.0625rem;
+  --effect-query-text-margin: 1.5rem;
 
   --tables-height: 45vh;
   --tables-max-height: 75vh;
@@ -181,20 +194,20 @@ calcite-shell-panel > calcite-panel[closed] {
 }
 
 /* Cubre el espaciado propio de la cabecera del panel. */
-.properties-layer {
+.layer-selector {
   flex: 1;
   min-width: 0;
   margin: calc(-1 * var(--panel-padding));
   background-color: var(--color-surface);
 }
 
-#properties-layer-list {
+.layer-selector__list {
   width: var(--panel-width);
-  max-height: var(--properties-list-max-height);
+  max-height: var(--layer-selector-max-height);
   overflow-y: auto;
 }
 
-#properties-panel > calcite-notice[open] {
+.panel-notice[open] {
   width: auto;
   margin: var(--panel-padding);
 }
@@ -220,6 +233,119 @@ calcite-shell-panel > calcite-panel[closed] {
 
 .properties-details dt {
   color: var(--calcite-color-text-3);
+}
+
+.effects-scope {
+  width: auto;
+  margin-inline: var(--panel-padding);
+}
+
+.effects-text {
+  margin: 0;
+  padding: var(--panel-padding);
+  font-size: var(--font-size-small);
+}
+
+/* El estilo elegido se distingue por su nombre en negrita, como en Map Viewer. */
+#feature-effects-list {
+  --calcite-list-selection-border-color: transparent;
+}
+
+.effect-item--open {
+  --calcite-list-background-color: var(--calcite-color-foreground-3);
+}
+
+.effect-item__content {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-padding);
+}
+
+.effect-item__image {
+  flex: none;
+  width: var(--effect-image-size);
+  height: var(--effect-image-size);
+}
+
+.effect-item__label {
+  color: var(--calcite-color-text-1);
+  font-size: var(--font-size);
+}
+
+.effect-item__description {
+  color: var(--calcite-color-text-3);
+}
+
+.effect-item--enabled .effect-item__label {
+  font-weight: var(--font-weight-medium);
+}
+
+.effect-item__switch {
+  align-self: center;
+  margin-inline: var(--panel-padding);
+}
+
+/* La ventana de ajustes solo acompaña al panel Efectos. */
+calcite-shell:has(#effects-panel[closed]) ~ #effect-flyout {
+  display: none;
+}
+
+#effect-flyout-panel {
+  width: var(--effect-flyout-width);
+  max-height: var(--effect-flyout-max-height);
+}
+
+.effect-flyout__content {
+  display: grid;
+  padding: var(--effect-flyout-padding);
+  font-size: var(--font-size-small);
+}
+
+.effect-parameter {
+  display: grid;
+  grid-template-columns: 1fr var(--effect-input-width);
+  align-items: start;
+  padding-block-start: var(--effect-parameter-gap);
+}
+
+/* Centra la casilla con la línea del deslizador. */
+.effect-parameter calcite-input-number {
+  margin-block-start: var(--effect-input-offset);
+}
+
+.effect-query {
+  display: grid;
+  align-content: start;
+  gap: var(--panel-padding);
+  min-height: var(--effect-query-min-height);
+}
+
+.effect-query calcite-fab {
+  justify-self: center;
+}
+
+.effect-query--empty {
+  color: var(--calcite-color-text-3);
+  font-size: var(--font-size);
+  line-height: var(--info-line-height);
+  text-align: center;
+}
+
+.effect-query--empty p {
+  margin-block: var(--effect-query-text-margin);
+}
+
+.effect-expression {
+  display: grid;
+  gap: var(--map-controls-gap);
+  padding: var(--panel-padding);
+  background-color: var(--color-surface);
+}
+
+.effect-expression__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .editing {
@@ -373,6 +499,7 @@ calcite-notice:not(:defined, [hidden]) {
   :root {
     --panel-width: 20rem;
     --time-panel-width: 27rem;
+    --effect-flyout-max-height: 70vh;
     --tables-margin: 0 3.5rem 0 0.5rem;
     --tables-offset: 1.5rem;
     --header-user-width: auto;

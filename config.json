@@ -20,14 +20,14 @@
       },
       {
         "title": "Herramientas",
-        "text": "La barra izquierda reúne el contenido del mapa y la impresión. La barra derecha, las propiedades de la capa seleccionada, las herramientas de medición y, si hay capas editables, de edición. Desde el menú de cada capa se abre su tabla de atributos. Sobre el mapa están la búsqueda, la pantalla completa, la posición de origen y el zoom."
+        "text": "La barra izquierda reúne el contenido del mapa y la impresión. La barra derecha, las propiedades y los efectos de la capa seleccionada, las herramientas de medición y, si hay capas editables, de edición. Desde el menú de cada capa se abre su tabla de atributos. Sobre el mapa están la búsqueda, la pantalla completa, la posición de origen y el zoom."
       }
     ]
   },
   "portal": {
     "url": "https://www.arcgis.com",
     "webMapId": "fdf4007548664bc29fe8a5fa77083963",
-    "webSceneId": "",
+    "webSceneId": "3d8c9abd20ae49e8bb03cf288c8925f7",
     "oauthAppId": "8Sqc2NZ8WjbMGOAx"
   },
   "assistant": {

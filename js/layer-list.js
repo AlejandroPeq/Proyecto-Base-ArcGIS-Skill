@@ -18,14 +18,14 @@ function flatten(items) {
 /*
  * Añade a cada capa su menú y avisa de la capa seleccionada.
  * openTable recibe la capa y el nombre de la vista; onSelect, el nombre de la vista y la capa, o null si no hay ninguna.
+ * openProperties abre el panel de la capa seleccionada.
  */
-export function initLayerLists(views, { openTable, onSelect }) {
+export function initLayerLists(views, { openTable, openProperties, onSelect }) {
   const lists = {};
 
   const select = (viewName, item) => {
     const { selectedItems } = lists[viewName];
     if (item && selectedItems.at(0) === item) {
-      onSelect(viewName, item.layer);
       return;
     }
     selectedItems.removeAll();
@@ -47,6 +47,7 @@ export function initLayerLists(views, { openTable, onSelect }) {
         zoomToLayer(views[viewName], item.layer);
       } else if (action.id === PROPERTIES_ACTION.id) {
         select(viewName, item);
+        openProperties();
       } else if (action.id === TABLE_ACTION.id) {
         openTable(item.layer, viewName);
       }

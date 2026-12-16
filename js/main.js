@@ -3,10 +3,12 @@ import { initAssistant } from "./assistant.js";
 import { initAttributeTables } from "./attribute-tables.js";
 import { initEditingTools } from "./editing-tools.js";
 import { initEditor } from "./editor.js";
+import { createEffectsTool } from "./effects-panel.js";
 import { renderAppInfo, renderSession } from "./header.js";
 import { initInfo } from "./info.js";
 import { initLayerLists } from "./layer-list.js";
-import { initLayerProperties } from "./layer-properties.js";
+import { createPropertiesTool } from "./layer-properties.js";
+import { initLayerSelection } from "./layer-selection.js";
 import { initMapControls } from "./map-controls.js";
 import { initPanels } from "./panels.js";
 import { loadSdk } from "./sdk.js";
@@ -87,17 +89,19 @@ try {
   await Promise.all([initAssistant(views.map, portal, assistant), initEditor(views)]);
   const tables = initAttributeTables(views);
   const panels = initPanels(views);
+  const propertiesTool = createPropertiesTool();
   const layerLists = initLayerLists(views, {
     openTable: tables.open,
-    onSelect: (viewName, layer) => layerProperties.setLayer(viewName, layer)
+    openProperties: () => panels.open(propertiesTool.panelId),
+    onSelect: (viewName, layer) => layerSelection.setLayer(viewName, layer)
   });
-  const layerProperties = initLayerProperties(views, panels, layerLists);
+  const layerSelection = initLayerSelection(views, panels, layerLists, [propertiesTool, createEffectsTool()]);
   const editingTools = await initEditingTools(views);
   initMapControls();
   initViewSwitch(views, (viewName) => {
     panels.setActiveView(viewName);
     tables.setActiveView(viewName);
-    layerProperties.setActiveView(viewName);
+    layerSelection.setActiveView(viewName);
     editingTools.setActiveView(viewName);
   });
   await waitUntilDrawn(views.map ?? views.scene);

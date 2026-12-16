@@ -53,16 +53,19 @@ Versión de referencia: **5.2**.
   - **A la derecha:** avatar e información del usuario que ha iniciado sesión, con la opción de cerrar sesión. Si hay OAuth y no hay sesión, la opción de iniciarla.
 - Organizar el visor como Map Viewer, con un `calcite-shell-panel` a cada lado del mapa:
   - **Izquierda, contenido:** `calcite-action-bar` oscura con capas, mapas base, leyenda, marcadores e impresión.
-  - **Derecha, herramientas:** `calcite-action-bar` clara con propiedades de capa, medición, edición y asistente de IA.
+  - **Derecha, herramientas:** `calcite-action-bar` clara con propiedades y efectos de capa, medición, edición y asistente de IA.
 - Mostrar la lista de capas con ordenación, búsqueda, visibilidad y un menú por capa con **Acercar a capa**, **Mostrar propiedades** y **Mostrar tabla**. La tabla solo se ofrece en las capas que la admiten.
 - Situar **Propiedades** como primera acción de la barra derecha, ligada a la capa seleccionada en la lista. Seleccionar una capa o usar **Mostrar propiedades** la activa y abre su panel; sin capa seleccionada, el panel se cierra y la acción queda desactivada. Cerrar el panel, con su botón o con la acción, quita la selección de la lista; pasar a otra herramienta la conserva. El panel incluye, como Map Viewer, un selector oscuro a todo el ancho de la cabecera, con las capas agrupadas en **Capas** y **Mapas base**, y los apartados de Map Viewer: información, simbología, apariencia, visibilidad, hora e intervalo de actualización. Solo se muestra lo que admite cada capa.
+- Situar **Efectos** bajo Propiedades, con el mismo selector y la misma capa seleccionada, y reproducir el panel de Map Viewer. Solo está activa en 2D y con capas que admitan efectos:
+  - **Capa entera:** lista de efectos con miniatura e interruptor, que se ordena arrastrando. Los ajustes de cada efecto se abren en una ventana junto al panel, con componentes de Calcite y las medidas de la de Map Viewer.
+  - **Específico de entidad:** estilos recomendados para mapas base claros y oscuros. Las entidades destacadas se eligen con expresiones, en esa misma ventana.
 - Mostrar las tablas de atributos (`arcgis-feature-table`) en un panel inferior redimensionable, que flota sobre el mapa con margen respecto a la interfaz, sin encogerlo ni tapar sus controles o la atribución, con una pestaña por capa y opciones para plegarlo y cerrarlo. Es la única excepción a los paneles laterales.
 - Editar con `arcgis-editor`, en la barra derecha, y desde la tabla: geometría, atributos y adjuntos. Completar el editor con las herramientas avanzadas de ArcGIS Web Editor: copiar, pegar, dividir, fusionar, remodelar y añadir o restar a la forma. La selección es común al mapa, la tabla y el editor. Ofrecer solo lo que permitan el servicio, el Web Map y el usuario, sin forzar permisos con código. Si no hay ninguna capa editable, retirar la acción.
 - No probar la edición con datos reales. Usar un servicio de pruebas.
 - Mostrar el asistente de IA (`arcgis-assistant`) solo si el Web Map tiene embeddings y hay `portal.oauthAppId`. En los demás casos, retirar la acción. Avisar siempre en la interfaz de que las respuestas pueden contener errores.
 - Fijar al final de la barra izquierda, sobre el botón de expandir, la acción **Información**. Abre un `calcite-dialog` modal con los apartados de `info` de `config.json`. Si no hay apartados, no se muestra.
 - Dar a cada acción restante su propio `calcite-panel`, con título y botón de cierre. Solo puede haber un panel abierto por lado, y se acopla sin tapar el mapa.
-- Añadir toda funcionalidad nueva como una acción con su panel en el lado que le corresponda, no como un elemento flotante sobre el mapa. La única excepción son los controles del mapa del apartado 3.
+- Añadir toda funcionalidad nueva como una acción con su panel en el lado que le corresponda, no como un elemento flotante sobre el mapa. Las únicas excepciones son los controles del mapa del apartado 3 y la ventana de ajustes de Efectos.
 - Mostrar `calcite-loader` sobre el mapa desde que se abre la aplicación hasta que el mapa esté totalmente dibujado, y retirarlo con una transición suave de CSS. Retirarlo también si hay un error, para que el aviso sea visible.
 - Definir los colores de la interfaz, incluidos los de los componentes de Calcite y ArcGIS, solo con las variables `--color-*` de `:root` en `style.css`. Cambiar un color debe requerir editar únicamente su variable.
 - No escribir colores en otras reglas CSS, en el HTML ni en JavaScript, ni asignar tokens `--calcite-color-*` fuera del bloque que los enlaza con esas variables.
@@ -114,7 +117,13 @@ Estructura mínima:
 ├── js/header.js
 ├── js/panels.js
 ├── js/layer-list.js
+├── js/layer-selection.js
 ├── js/layer-properties.js
+├── js/effects-panel.js
+├── js/feature-effects.js
+├── js/effect-flyout.js
+├── js/effect-items.js
+├── js/layer-effects.js
 ├── js/layer-data.js
 ├── js/attribute-tables.js
 ├── js/editor.js
@@ -125,7 +134,8 @@ Estructura mínima:
 ├── js/tooltip.js
 ├── js/map-controls.js
 ├── js/view-switch.js
-└── resources/img/logo.svg
+├── resources/img/logo.svg
+└── resources/img/effects/
 ```
 
 - **HTML:** estructura semántica y referencias. Sin bloques de CSS ni JavaScript.
@@ -137,7 +147,13 @@ Estructura mínima:
 - **`header.js`:** contenido de la cabecera. Sin acceso al portal.
 - **`panels.js`:** apertura y cierre de los paneles laterales. Sin lógica de cada herramienta.
 - **`layer-list.js`:** menú y selección de capas.
+- **`layer-selection.js`:** capa seleccionada y selector común a los paneles de capa.
 - **`layer-properties.js`:** panel de propiedades de la capa seleccionada.
+- **`effects-panel.js`:** panel Efectos y efectos de la capa entera.
+- **`feature-effects.js`:** estilos y expresiones de los efectos de entidad.
+- **`effect-flyout.js`:** ventana de ajustes de los efectos.
+- **`effect-items.js`:** filas de las listas de efectos.
+- **`layer-effects.js`:** lectura y aplicación de los efectos en la capa. Sin interfaz.
 - **`layer-data.js`:** información y campos de tiempo de las capas. Sin interfaz.
 - **`attribute-tables.js`:** pestañas y tablas de atributos del panel inferior.
 - **`editor.js`:** disponibilidad del editor.
@@ -191,7 +207,7 @@ No se dará por terminado un desarrollo sin ejecutarlo en el navegador y comprob
 6. El loader cubre la carga y desaparece de forma suave, también cuando hay un error.
 7. Los controles del mapa están abajo a la derecha, sin sombra, funcionan, y el grupo se contrae y se muestra.
 8. Cada acción lateral abre y cierra su panel, y su componente funciona con el mapa.
-9. El menú de cada capa funciona, Propiedades solo está activa con una capa seleccionada, la tabla se abre, se pliega y se cierra, y la edición solo se ofrece donde está permitida.
+9. El menú de cada capa funciona, Propiedades y Efectos solo están activas con una capa seleccionada que las admita, los efectos se aplican, la tabla se abre, se pliega y se cierra, y la edición solo se ofrece donde está permitida.
 10. La acción Información abre su ventana con el contenido de `config.json`.
 11. Las funcionalidades anteriores siguen operativas.
 

@@ -90,6 +90,7 @@ La referencia es Map Viewer: contenido del mapa a la izquierda, con barra oscura
 | Izquierda | Marcadores | `arcgis-bookmarks` | El mismo |
 | Izquierda | Imprimir | `arcgis-print` | No disponible |
 | Derecha | Propiedades, [con una capa seleccionada](capas-y-edicion.md) | Panel propio, sin `data-view` | El mismo |
+| Derecha | Efectos, [con una capa seleccionada](capas-y-edicion.md) | Panel propio, sin `data-view` | No disponible |
 | Derecha | Medir distancia | `arcgis-distance-measurement-2d` | `arcgis-direct-line-measurement-3d` |
 | Derecha | Medir superficie | `arcgis-area-measurement-2d` | `arcgis-area-measurement-3d` |
 | Derecha | Editar, [si hay capas editables](capas-y-edicion.md) | `arcgis-editor` | El mismo |

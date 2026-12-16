@@ -124,6 +124,7 @@ function initSide(shellPanel, views) {
         item.onClose = callback;
       }
     },
+    isOpen: (panelId) => Boolean(find(panelId)?.action.active),
     open: (panelId) => {
       const item = find(panelId);
       if (item) {
@@ -141,6 +142,7 @@ export function initPanels(views) {
     // Una acción bloqueada no se puede usar y su panel se cierra.
     setBlocked: (panelId, blocked) => controllers.forEach((side) => side.setBlocked(panelId, blocked)),
     onClose: (panelId, callback) => controllers.forEach((side) => side.onClose(panelId, callback)),
+    isOpen: (panelId) => controllers.some((side) => side.isOpen(panelId)),
     open: (panelId) => controllers.forEach((side) => side.open(panelId))
   };
 }

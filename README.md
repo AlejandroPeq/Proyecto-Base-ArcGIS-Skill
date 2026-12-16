@@ -38,6 +38,8 @@ El asistente de IA aparece en la barra derecha si el Web Map tiene embeddings y 
 
 Al seleccionar una capa en la lista se abren sus propiedades en la barra derecha: simbología, transparencia, modo de combinación, rango visible, tiempo y actualización. Los cambios duran lo que la sesión.
 
+Debajo de Propiedades está **Efectos**, como en Map Viewer, disponible en 2D. **Capa entera** aplica efectos como brillo, sombra, desenfoque o escala de grises a toda la capa. **Específico de entidad** destaca las entidades que cumplen unas expresiones y resta importancia al resto. Tampoco se guardan en el Web Map.
+
 Desde el menú de cada capa se abre su tabla de atributos, en la parte inferior. Si el servicio, el Web Map y el usuario lo permiten, se pueden editar los datos y los adjuntos en la tabla, y también la geometría con **Editar**, en la barra derecha. El editor incluye copiar, pegar, dividir, fusionar, remodelar y añadir o restar a la forma. Los cambios en una celda de la tabla y las entidades pegadas se guardan al momento.
 
 En los textos de `info.sections`, los enlaces se escriben como `[texto](https://…)`:

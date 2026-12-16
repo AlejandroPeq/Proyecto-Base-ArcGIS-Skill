@@ -24,8 +24,8 @@ Es orientativa:
 ├── js/
 │   ├── main.js
 │   ├── core/          config.js, sdk.js, state.js, session.js
-│   ├── arcgis/        arcgis.js, layer-data.js, editing.js, queries.js
-│   ├── ui/            header.js, panels.js, layer-list.js, layer-properties.js, attribute-tables.js, editor.js, editing-tools.js, assistant.js, info.js, tooltip.js, map-controls.js, view-switch.js
+│   ├── arcgis/        arcgis.js, layer-data.js, layer-effects.js, editing.js, queries.js
+│   ├── ui/            header.js, panels.js, layer-list.js, layer-selection.js, layer-properties.js, effects-panel.js, feature-effects.js, effect-flyout.js, effect-items.js, attribute-tables.js, editor.js, editing-tools.js, assistant.js, info.js, tooltip.js, map-controls.js, view-switch.js
 │   ├── services/      api.js, data.js
 │   └── modules/       dashboard/, charts/, filters/, tables/, analysis/
 └── resources/         fonts/, img/, video/
@@ -50,7 +50,7 @@ const views = await loadViews(portal, session.accessHint);
 initFilters(views);
 ```
 
-`main.js` coordina en este orden: configuración, SDK, identidad de la cabecera e información, portal, sesión, vistas, asistente de IA y editor, tablas, paneles, lista y propiedades de capas, herramientas de edición, controles, cambio de vista y módulos funcionales.
+`main.js` coordina en este orden: configuración, SDK, identidad de la cabecera e información, portal, sesión, vistas, asistente de IA y editor, tablas, paneles, lista, propiedades y efectos de capas, herramientas de edición, controles, cambio de vista y módulos funcionales.
 
 ## Categorías de variables CSS
 

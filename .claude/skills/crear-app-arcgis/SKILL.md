@@ -12,7 +12,7 @@ Las reglas obligatorias están en `.claude/rules/arcgis.md`. Esta skill explica 
 1. **Reunir los datos.** Se necesitan la URL de la organización, el identificador del Web Map, de la Web Scene o de ambos, el título, el subtítulo, el logo y el contenido de la ventana de información, y saber si el contenido es público. Si falta alguno, pedirlo o dejar el campo vacío en `config.json` e indicarlo al terminar. Nunca inventarlo.
 2. **Copiar la plantilla.** Si el proyecto es una copia de este repositorio base, la aplicación ya está en la raíz: pasar al paso 3. Si no, copiar el contenido de `assets/plantilla/` a la raíz del proyecto. Si ya existen archivos con esos nombres, no sobrescribirlos: ampliar la aplicación existente. Si el destino es otro proyecto, copiar también `.claude/rules/arcgis.md`.
 3. **Configurar.** Rellenar `config.json` con los datos del paso 1. Sustituir todos los valores de la aplicación anterior: identificadores, `oauthAppId`, textos, logo y enlaces de `info`.
-4. **Adaptar.** Si combina 2D y 3D o necesita OAuth, leer [references/inicializacion.md](references/inicializacion.md). Para cambiar los colores, la cabecera, el loader o añadir paneles, leer [references/interfaz.md](references/interfaz.md). Para cambiar la lista de capas, sus propiedades, las tablas o la edición, leer [references/capas-y-edicion.md](references/capas-y-edicion.md). Si el Web Map tiene embeddings o se pide IA, leer [references/asistente-ia.md](references/asistente-ia.md).
+4. **Adaptar.** Si combina 2D y 3D o necesita OAuth, leer [references/inicializacion.md](references/inicializacion.md). Para cambiar los colores, la cabecera, el loader o añadir paneles, leer [references/interfaz.md](references/interfaz.md). Para cambiar la lista de capas, sus propiedades, sus efectos, las tablas o la edición, leer [references/capas-y-edicion.md](references/capas-y-edicion.md). Si el Web Map tiene embeddings o se pide IA, leer [references/asistente-ia.md](references/asistente-ia.md).
 5. **Añadir funcionalidades**, solo las solicitadas. Seguir el apartado siguiente.
 6. **Verificar** con la lista final.
 
@@ -30,7 +30,11 @@ La plantilla usa Calcite y muestra una cabecera con la identidad de la aplicaci�
 | `js/header.js` | Contenido de la cabecera y menú de usuario |
 | `js/panels.js` | Apertura y cierre de los paneles laterales |
 | `js/layer-list.js` | Menú y selección de capas |
+| `js/layer-selection.js` | Capa seleccionada y selector común a Propiedades y Efectos |
 | `js/layer-properties.js`, `js/layer-data.js` | Panel de propiedades de la capa seleccionada y sus datos |
+| `js/effects-panel.js`, `js/feature-effects.js` | Panel Efectos: capa entera y específico de entidad |
+| `js/effect-flyout.js`, `js/effect-items.js` | Ventana de ajustes y filas de las listas de efectos |
+| `js/layer-effects.js` | Catálogo de efectos y estilos, y su aplicación en la capa |
 | `js/attribute-tables.js` | Panel inferior con las tablas de atributos |
 | `js/editor.js` | Disponibilidad del editor |
 | `js/editing-tools.js`, `js/editing.js` | Herramientas avanzadas de edición y guardado de entidades |
@@ -40,6 +44,7 @@ La plantilla usa Calcite y muestra una cabecera con la identidad de la aplicaci�
 | `js/map-controls.js` | Contraer y mostrar los controles del mapa |
 | `js/view-switch.js` | Vista visible y cambio entre 2D y 3D |
 | `resources/img/logo.svg` | Logo genérico, que se debe sustituir |
+| `resources/img/effects/` | Miniaturas del panel Efectos, con el identificador de cada efecto |
 
 ## Añadir una funcionalidad
 
@@ -103,7 +108,9 @@ python -m http.server 8080
 
 **Capas, tablas y edición**
 - Las capas se pueden ordenar, buscar y ocultar. El menú acerca a la capa, abre sus propiedades y abre su tabla.
-- Al seleccionar una capa se abre Propiedades. Al quitar la selección, el panel se cierra y la acción queda desactivada. Al cerrar el panel, la capa se desmarca en la lista. Cada vista conserva su selección.
+- Al seleccionar una capa se abre Propiedades, o se mantiene Efectos si estaba abierto. Al quitar la selección, el panel se cierra y las dos acciones quedan desactivadas. Al cerrar el panel, la capa se desmarca en la lista. Cada vista conserva su selección.
+- Cada efecto cambia el mapa al activarlo y abre su ventana de ajustes. Se puede restablecer, ordenar arrastrando y desactivar. La ventana cabe en pantalla también en móvil y desaparece al cerrar el panel.
+- Con un estilo y una expresión, unas entidades se destacan y el resto pierde importancia. En 3D, Efectos está desactivada.
 - La tabla flota sobre el mapa con margen, sin franja vacía debajo, y no tapa los controles ni la atribución. Muestra el número de registros y de seleccionados.
 - La tabla se redimensiona, se pliega y se cierra. Cada capa tiene una sola pestaña, y cada vista, las suyas.
 - Con capas editables aparece Editar y las celdas se modifican con doble clic. Sin ellas, la acción no aparece y la tabla es de solo lectura.

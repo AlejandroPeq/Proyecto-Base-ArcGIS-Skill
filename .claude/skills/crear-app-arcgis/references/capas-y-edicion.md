@@ -1,4 +1,4 @@
-# Capas, propiedades, tablas de atributos y edición
+# Capas, propiedades, efectos, tablas de atributos y edición
 
 Documentación: [arcgis-layer-list](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-layer-list/), [arcgis-feature-table](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-feature-table/) y [arcgis-editor](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-editor/).
 
@@ -16,11 +16,22 @@ Las opciones se activan con atributos en `index.html`, en las dos vistas: `selec
 
 Para añadir otra, crear su acción (`id`, `icon` y `title`), incluirla en `actionsSections` y atenderla en `arcgisTriggerAction`.
 
-Los cambios de orden, visibilidad y propiedades duran lo que la sesión. No se guardan en el Web Map.
+Los cambios de orden, visibilidad, propiedades y efectos duran lo que la sesión. No se guardan en el Web Map.
+
+## Capa seleccionada
+
+`js/layer-list.js` avisa de la capa seleccionada y `js/layer-selection.js` la reparte entre los paneles de capa, Propiedades y Efectos. También crea el selector oscuro de su cabecera, a partir de `#layer-selector-template`.
+
+- Sin capa seleccionada, o si la capa no admite la herramienta, `panels.setBlocked` cierra el panel y desactiva la acción.
+- Seleccionar otra capa mantiene el panel de capa abierto. Si no hay ninguno, abre Propiedades.
+- El selector es un `calcite-button` que abre un `calcite-popover` con un `calcite-list` de selección única. No sustituirlo por un `calcite-select`: no reproduce el de Map Viewer.
+- Las capas del mapa base no están en la lista de capas. Elegir una quita la selección de la lista, y cambiar de mapa base cierra el panel.
+
+Para añadir otra herramienta de capa, declarar su acción en el grupo **Capa** y su panel con `data-any-view` y `<div slot="header-top" class="layer-selector calcite-mode-dark"></div>`, y pasar a `initLayerSelection` un objeto con `panelId`, `supports(layer, view)` y `render(layer, view)`. `render` recibe `null` si no hay capa.
 
 ## Propiedades de la capa
 
-`js/layer-list.js` avisa de la capa seleccionada y `js/layer-properties.js` rellena el panel `#properties-panel`, declarado en `index.html`. Sin capa seleccionada, `panels.setBlocked` cierra el panel y desactiva la acción.
+`js/layer-properties.js` rellena el panel `#properties-panel`, declarado en `index.html`.
 
 | Apartado | Propiedad de la capa |
 |---|---|
@@ -31,12 +42,27 @@ Los cambios de orden, visibilidad y propiedades duran lo que la sesión. No se g
 | Hora | `useViewTime`, `timeInfo` y `arcgis-time-slider`. Solo con campos de fecha |
 | Intervalo de actualización | `refreshInterval`, en minutos |
 
-- El selector de capa es un `calcite-button` que abre un `calcite-popover` con un `calcite-list` de selección única. No sustituirlo por un `calcite-select`: no reproduce el de Map Viewer.
-- Las capas del mapa base no están en la lista de capas. Elegir una quita la selección de la lista, y cambiar de mapa base cierra el panel.
 - Cada apartado se oculta si la capa no tiene la propiedad. Para añadir otro, declarar un `calcite-block` y crear su función `render…`.
 - En 3D, la combinación de colores solo existe en capas de teselas y grupos.
 - El control de tiempo filtra todas las capas de la vista que tengan tiempo, no solo la seleccionada.
 - El SDK no tiene un componente para editar el estilo. La simbología se cambia en Map Viewer.
+
+## Efectos
+
+El SDK no tiene un componente para los efectos. El panel se construye con Calcite, con el diseño del de Map Viewer, sobre dos propiedades de la capa: [`effect`](https://developers.arcgis.com/javascript/latest/references/core/layers/FeatureLayer/#effect) y [`featureEffect`](https://developers.arcgis.com/javascript/latest/references/core/layers/support/FeatureEffect/).
+
+| Apartado | Propiedad | Se define en |
+|---|---|---|
+| Capa entera | `effect` | `EFFECTS`, en `js/layer-effects.js` |
+| Específico de entidad | `featureEffect`: `includedEffect` para las entidades que cumplen las expresiones y `excludedEffect` para el resto | `PRESET_GROUPS`, en `js/layer-effects.js` |
+
+- Para añadir un efecto o un estilo, ampliar su lista y crear su miniatura en `resources/img/effects/` con el mismo `id`. No copiar las imágenes de Map Viewer.
+- La ventana de ajustes es un `calcite-popover` con un `calcite-panel`, único para todos los efectos y estilos. Sus medidas son las de Map Viewer y están en las variables `--effect-*` de `style.css`: 291 px de ancho, unos 356 px de alto con tres parámetros y 500 px con expresiones.
+- Dentro de la ventana, usar `scale="s"` en etiquetas, casillas, listas e interruptores. El deslizador conserva la escala `m`.
+- El orden de los efectos cambia el resultado. Se aplican de arriba abajo.
+- **Ajustar automáticamente según la escala** escribe `effect` como una lista de valores por escala: los tamaños en píxeles crecen al acercarse y se reducen al alejarse.
+- Los efectos definidos en el Web Map se leen al abrir el panel y se conservan mientras el usuario no los cambie.
+- Los efectos no funcionan en 3D, y los de entidad tampoco con agrupaciones en clúster. En esos casos, la acción o el apartado no se ofrecen.
 
 ## Tablas de atributos
 
